@@ -44,7 +44,7 @@ def check_canonicality(mps, ortho_center=None, tol=1e-10):
         if not np.all(np.isclose(should_be_id, np.eye(len(should_be_id)), atol=tol)):
             out = False
             print(f"Tensor at qubit {i} is not left canonical")
-    for i in range(ortho_center, nb_qubits):
+    for i in range(ortho_center+1, nb_qubits):
         tensor = merge_axes(mps.tensors[i], 1, 2)
         should_be_id = tensor @ tensor.conj().T
         if not np.all(np.isclose(should_be_id, np.eye(len(should_be_id)), atol=tol)):
