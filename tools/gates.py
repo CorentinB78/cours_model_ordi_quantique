@@ -1,5 +1,5 @@
 import numpy as np
-from math import cos, sin, pi
+from math import cos, sin, pi, exp
 
 class _GateDict():
 
@@ -44,6 +44,12 @@ _GATES_1QB = {
     'RY': lambda theta: cos(0.5 * theta) * np.eye(2) - 1j * sin(0.5 * theta) * PAULIS['Y'],
     'RZ': lambda theta: cos(0.5 * theta) * np.eye(2) - 1j * sin(0.5 * theta) * PAULIS['Z'],
     'P': lambda alpha: np.array([[1., 0.], [0., np.exp(1j * alpha)]]),
+    'Noise': lambda t, T1, T2: np.array([
+        [1., 0., 0., 1. - exp(-t/T1)],
+        [0., exp(-t/T2), 0., 0.],
+        [0., 0., exp(-t/T2), 0.],
+        [0., 0., 0., exp(-t/T1)]
+    ]),
 }
 
 _GATES_2QB = {

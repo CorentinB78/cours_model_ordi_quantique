@@ -30,6 +30,11 @@ def shift_qubits(circuit, shift: int):
 
 ######## Useful circuits #########
 
+def make_single_qubit_noise_circuit(time, T1=100., T2=50.):
+    """Returns a circuit emulating noise on a single qubit."""
+    return [(('Noise', time, T1, T2), 0)]
+
+
 def make_GHZ_circuit(nb_qubits):
     """Returns a circuit producing a GHZ state"""
     if nb_qubits <= 0:
@@ -40,6 +45,20 @@ def make_GHZ_circuit(nb_qubits):
 
     return circuit
 
+
+def make_noisy_GHZ_circuit(nb_qubits, t_h=1., t_cnot=10., T1=100., T2=50.):
+    """Returns a noisy circuit producing a GHZ state"""
+    if nb_qubits <= 0:
+        raise ValueError("Nb of qubits must be > 0")
+    circuit = [('H', 0)]
+    for i in range(1, nb_qubits):
+        circuit.append((('Noise', t_h + (i-1) * t_cnot, T1, T2), i))
+    for i in range(nb_qubits - 1):
+        circuit.append(('CNOT', i, i+1))
+    for i in range(nb_qubits - 2):
+        circuit.append((('Noise', (nb_qubits - i - 2) * t_cnot, T1, T2), i))
+    return circuit
+    
 
 def make_W_circuit(nb_qubits):
     """Returns a circuit producing a W state"""

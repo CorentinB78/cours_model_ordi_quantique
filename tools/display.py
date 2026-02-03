@@ -2,13 +2,28 @@ import numpy as np
 from .circuits import get_nb_qubits
 
 def print_state(state, ignore_zeros=True):
-    """Prints amplitudes of a given state."""
+    """Prints amplitudes of a state |psi>>."""
     d = len(state)
     N = np.log2(d)
     for i, amp in enumerate(state):
         if (not ignore_zeros) or (abs(amp) > 1e-14):
             print(f'|{bin(i + d)[3:]}> {amp}')
     print()
+
+
+print_statevector = print_state  # alias
+
+
+def print_density_matrix(vectorized_density_matrix, ignore_zeros=True):
+    """Prints the coefficients of a vectorized density matrix |rho>>."""
+    d = len(vectorized_density_matrix)
+    N = np.log2(d)
+    for i, amp in enumerate(vectorized_density_matrix):
+        if (not ignore_zeros) or (abs(amp) > 1e-14):
+            bitstring = bin(i + d)[3:]
+            print(f'|{bitstring[::2]}><{bitstring[1::2]}| {amp}')
+    print()
+
 
 
 def print_circuit(circuit, nb_cols=120):
