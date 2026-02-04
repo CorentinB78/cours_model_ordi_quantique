@@ -31,7 +31,16 @@ def shift_qubits(circuit, shift: int):
 ######## Useful circuits #########
 
 def make_single_qubit_noise_circuit(time, T1=100., T2=50.):
-    """Returns a circuit emulating noise on a single qubit."""
+    """
+    Returns a circuit emulating noise on a single qubit.
+
+    Args:
+    * time (float): evolution time
+    * T1 (float): coherence time T1
+    * T2 (float): coherence time T2
+    """
+    if T2 > 2 * T1:
+        raise ValueError("T2 should be <= 2T1")
     return [(('Noise', time, T1, T2), 0)]
 
 
@@ -47,14 +56,28 @@ def make_GHZ_circuit(nb_qubits):
 
 
 def make_noisy_GHZ_circuit(nb_qubits, t_h=1., t_cnot=10., T1=100., T2=50.):
-    """Returns a noisy circuit producing a GHZ state"""
+    """
+    Returns a noisy circuit producing a GHZ state
+
+    Args:
+    * nb_qubits (int): number of qubits
+    * t_h (float): time of application of H gate
+    * t_cnot (float): time of application of CNOT gate
+    * T1 (float): coherence time T1
+    * T2 (float): coherence time T2
+    """
     if nb_qubits <= 0:
         raise ValueError("Nb of qubits must be > 0")
+    if T2 > 2 * T1:
+        raise ValueError("T2 should be <= 2T1")
     circuit = [('H', 0)]
+    circuit.append((('Noise', t_h, T1, T2), 0))
     for i in range(1, nb_qubits):
         circuit.append((('Noise', t_h + (i-1) * t_cnot, T1, T2), i))
     for i in range(nb_qubits - 1):
         circuit.append(('CNOT', i, i+1))
+        circuit.append((('Noise', t_cnot, T1, T2), i))
+        circuit.append((('Noise', t_cnot, T1, T2), i+1))
     for i in range(nb_qubits - 2):
         circuit.append((('Noise', (nb_qubits - i - 2) * t_cnot, T1, T2), i))
     return circuit
@@ -113,6 +136,32 @@ def make_circuit_ising(nb_qubits, nb_trotter=None, delta_t=0.1, J=1.0, h=0.2):
 
     if nb_trotter % 2 == 1:
         layer_fw(circ)
+
+    return circ
+
+
+make_ising_circuit = make_circuit_ising  # alias
+
+
+def make_noisy_ising_circuit(nb_qubits, nb_trotter=None, delta_t=0.1, J=1.0, h=0.2, T1=100., T2=50.):
+    """
+    Circuit reproducing the dynamics of a 1D Ising model, with noise after each CNOT gate.
+
+    H = J \sum Z_i Z_{i+1} + h \sum X_i
+
+    with J = 1 and h = 0.2.
+    """
+    circ = make_ising_circuit(nb_qubits=nb_qubits,
+                              nb_trotter=nb_trotter,
+                              delta_t=delta_t,
+                              J=J, h=h)
+
+    for k in range(len(circ)-1, -1, -1):
+        op = circ[k]
+        if op[0] == "CNOT":
+            qb1, qb2 = op[1], op[2]
+            circ.insert(k+1, (('Noise', 10., T1, T2), qb1))
+            circ.insert(k+1, (('Noise', 10., T1, T2), qb2))
 
     return circ
 
