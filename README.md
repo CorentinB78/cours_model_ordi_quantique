@@ -6,3 +6,13 @@ Pour lancer les tests:
 ```
 python -m pytest tests/
 ```
+
+## Installation (optionnel)
+Pour installer dans un environnement python, placez-vous dans l'environnement voulu et lancer
+```
+./install.sh
+```
+Pour désinstaller:
+```
+./uninstall.sh
+```
