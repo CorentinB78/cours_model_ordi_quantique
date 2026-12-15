@@ -55,6 +55,7 @@ class GitFriendlyCrypto:
 
 if __name__ == "__main__":
     list_files = [
+        "TP1_matrix_vector_product.py",
         "seance3_statevector.py",
         "seance6_mps.py",
         "seance7_qpe.py",
@@ -71,10 +72,20 @@ if __name__ == "__main__":
         print("Unclear. Abort.")
         exit()
 
+    print("Which file to decrypt?")
+    for k, file in enumerate(list_files):
+        print(k, file)
+    print("Which number (q to abort)?")
+    file_idx = input()
+    if file_idx == 'q':
+        print("Abort.")
+        exit()
+    filename = list_files[int(file_idx)]
+
     if encrypt:
-        print("Ready to encrypt files!")
+        print("Ready to encrypt", filename)
     else:
-        print("Ready to decrypt files!")
+        print("Ready to decrypt", filename)
 
     print("Password?")
     password = input()
@@ -88,11 +99,10 @@ if __name__ == "__main__":
 
     crypto = GitFriendlyCrypto(password)
 
-    for filename in list_files:
-        if encrypt:
-            crypto.encrypt("orig_" + filename, ".crypt/" + filename)
-        else:
-            crypto.decrypt(".crypt/" + filename, filename)
+    if encrypt:
+        crypto.encrypt(filename, ".crypt/" + filename)
+    else:
+        crypto.decrypt(".crypt/" + filename, filename)
 
     print("Done.")
 
