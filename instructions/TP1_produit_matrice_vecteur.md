@@ -7,6 +7,8 @@ Nous allons utiliser une approche simple, quoique naïve, qui consiste à consid
 
 1. Télécharger le TP sur https://github.com/CorentinB78/cours_model_ordi_quantique.git. Vous aurez besoin de `Python`, `numpy`,`myQLM` et `matplotlib`. `myQLM` s'installe par exemple avec `pip`. Plus d'information dans la documentation officielle: https://myqlm.github.io/.
 
+*Attention*, myQLM ne fonctionne pas encore avec Python 3.15. Python 2 n'est plus supporté. Numpy 2 au moins est souhaitable.
+
 2. Regarder le notebook `get_started.ipynb` et se familiariser avec la construction et l'émulation de circuits avec `myQLM`.
 
 3. Chercher un circuit pour créer une superposition de tous les états de la base canonique à égale amplitude. Tester vos idées avec l'émulateur myQLM.
